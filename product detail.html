@@ -1,0 +1,51 @@
+<!-- product-detail.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Product Detail</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#1b1944] text-white">
+
+  <div class="max-w-4xl mx-auto px-4 py-8" id="product-detail">
+    <p class="text-center text-lg text-gray-300 mb-4">Loading product...</p>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get('id');
+
+    if (productId) {
+      fetch(`https://fakestoreapi.com/products/${productId}`)
+        .then(res => res.json())
+        .then(product => {
+          document.getElementById('product-detail').innerHTML = `
+            <div class="flex flex-col md:flex-row gap-6 bg-white text-black rounded-lg shadow-lg p-6">
+              <div class="md:w-1/2 flex justify-center">
+                <img src="${product.image}" class="max-h-80 object-contain" alt="${product.title}">
+              </div>
+              <div class="md:w-1/2 space-y-4">
+                <h2 class="text-2xl font-bold">${product.title}</h2>
+                <p class="text-gray-700">${product.description}</p>
+                <div class="text-lg font-semibold text-blue-600">$${product.price}</div>
+                <div class="flex items-center gap-2">
+                  <span class="text-yellow-400 text-xl">${'★'.repeat(Math.round(product.rating.rate))}</span>
+                  <span class="text-gray-600">(${product.rating.count} reviews)</span>
+                </div>
+                <button class="mt-4 bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700">Add to Cart</button>
+              </div>
+            </div>
+          `;
+        })
+        .catch(() => {
+          document.getElementById('product-detail').innerHTML = `<p class="text-red-500">Product not found.</p>`;
+        });
+    } else {
+      document.getElementById('product-detail').innerHTML = `<p class="text-red-500">Invalid product ID.</p>`;
+    }
+    
+
+  </script>
+</body>
+</html>

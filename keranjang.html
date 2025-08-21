@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Keranjang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#1b1944] text-white min-h-screen">
+
+  <header class="flex items-center justify-between px-4 py-2 bg-[#2b2b2b]">
+    <h1 class="text-2xl font-bold">Keranjang</h1>
+    <a href="home.html" class="bg-yellow-400 text-black px-4 py-2 rounded">Kembali ke Produk</a>
+  </header>
+
+  <main class="p-6 max-w-4xl mx-auto">
+    <h2 class="text-xl mb-4 font-semibold">Produk dalam Keranjang:</h2>
+    <div id="cart-container" class="space-y-4">
+      <!-- Produk akan ditampilkan di sini -->
+    </div>
+    <div id="total" class="text-right mt-6 font-bold text-lg"></div>
+  </main>
+
+  <script>
+    const cartContainer = document.getElementById('cart-container');
+    const totalElement = document.getElementById('total');
+
+    // Ambil data produk dari API
+    async function fetchProducts() {
+      const res = await fetch('https://fakestoreapi.com/products');
+      return await res.json();
+    }
+
+    // Ambil keranjang dari localStorage
+    function getCart() {
+      return JSON.parse(localStorage.getItem('cart')) || [];
+    }
+
+    // Simpan keranjang ke localStorage
+    function saveCart(cart) {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    // Hapus item dari keranjang
+    function removeFromCart(id) {
+      let cart = getCart();
+      cart = cart.filter(item => item.id !== id);
+      saveCart(cart);
+      renderCart();
+    }
+
+    // Render keranjang
+    async function renderCart() {
+      const products = await fetchProducts();
+      const cart = getCart();
+
+      cartContainer.innerHTML = '';
+      let total = 0;
+
+      if (cart.length === 0) {
+        cartContainer.innerHTML = '<p class="text-center text-gray-400">Keranjang masih kosong.</p>';
+        totalElement.textContent = '';
+        return;
+      }
+
+      cart.forEach(item => {
+        const product = products.find(p => p.id === item.id);
+        total += product.price * item.quantity;
+
+        const itemEl = document.createElement('div');
+        itemEl.className = 'bg-white text-black rounded p-4 flex justify-between items-center';
+
+        itemEl.innerHTML = `
+          <div class="flex items-center gap-4">
+            <img src="${product.image}" alt="${product.title}" class="w-16 h-16 object-contain" />
+            <div>
+              <h3 class="font-semibold">${product.title}</h3>
+              <p>$${product.price} × ${item.quantity}</p>
+            </div>
+          </div>
+          <button onclick="removeFromCart(${product.id})" class="bg-red-500 text-white px-4 py-2 rounded">Hapus</button>
+        `;
+
+        cartContainer.appendChild(itemEl);
+      });
+
+      totalElement.textContent = `Total: $${total.toFixed(2)}`;
+    }
+
+    renderCart();
+  </script>
+
+  <ul class="" id="valir">
+
+  </ul>
+</body>
+
+
+</html>
